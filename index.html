@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图像质量评估 - User Study</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0f1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a2234;
+            --bg-hover: #243049;
+            --accent-cyan: #22d3ee;
+            --accent-amber: #fbbf24;
+            --accent-emerald: #34d399;
+            --accent-rose: #fb7185;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #334155;
+            --shadow-glow: 0 0 40px rgba(34, 211, 238, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* 背景装饰 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(34, 211, 238, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(251, 191, 36, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(52, 211, 153, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 头部 */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-emerald));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* 进度条 */
+        .progress-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .progress-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+
+        /* 主内容区 */
+        .study-content {
+            display: none;
+        }
+
+        .study-content.active {
+            display: block;
+        }
+
+        /* Ground Truth 展示 */
+        .gt-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .section-title .badge {
+            background: linear-gradient(135deg, var(--accent-amber), #f59e0b);
+            color: var(--bg-primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .gt-image-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        .gt-image {
+            max-width: 100%;
+            max-height: 350px;
+            border-radius: 12px;
+            object-fit: contain;
+            background: var(--bg-secondary);
+        }
+
+        /* 选项区域 */
+        .options-section {
+            margin-bottom: 30px;
+        }
+
+        .options-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .option-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.1), rgba(52, 211, 153, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .option-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(34, 211, 238, 0.2);
+        }
+
+        .option-card:hover::before {
+            opacity: 1;
+        }
+
+        .option-card.selected {
+            border-color: var(--accent-emerald);
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.15), rgba(34, 211, 238, 0.1));
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .option-label .letter {
+            width: 28px;
+            height: 28px;
+            background: var(--bg-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            border: 1px solid var(--border-color);
+        }
+
+        .option-card.selected .letter {
+            background: var(--accent-emerald);
+            color: var(--bg-primary);
+            border-color: var(--accent-emerald);
+        }
+
+        .option-image {
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: contain;
+            border-radius: 10px;
+            background: var(--bg-secondary);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 提交按钮 */
+        .submit-section {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 35px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-emerald));
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(34, 211, 238, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-cyan);
+            background: var(--bg-hover);
+        }
+
+        /* 开始页面 */
+        .start-page {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .start-page h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .start-page .intro {
+            max-width: 600px;
+            margin: 0 auto 30px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .start-page .intro ul {
+            text-align: left;
+            margin: 20px 0;
+            padding-left: 20px;
+        }
+
+        .start-page .intro li {
+            margin-bottom: 10px;
+        }
+
+        .user-id-input {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .user-id-input label {
+            color: var(--text-secondary);
+        }
+
+        .user-id-input input {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1rem;
+            width: 200px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .user-id-input input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        /* 结果页面 */
+        .result-page {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .result-page h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: var(--accent-emerald);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 8px;
+        }
+
+        .stat-value.ours {
+            color: var(--accent-emerald);
+        }
+
+        .stat-value.other {
+            color: var(--accent-amber);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .result-details {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 30px auto;
+            max-width: 800px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        .result-details h3 {
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .result-table th,
+        .result-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .result-table th {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .result-table .ours-win {
+            color: var(--accent-emerald);
+        }
+
+        .result-table .other-win {
+            color: var(--accent-amber);
+        }
+
+        .export-btn {
+            margin-top: 20px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            header {
+                padding: 30px 15px;
+            }
+
+            .gt-section, .option-card {
+                padding: 15px;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gt-image {
+                max-height: 250px;
+            }
+        }
+
+        /* 图片点击放大 */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .image-modal.active {
+            display: flex;
+        }
+
+        .image-modal img {
+            max-width: 95%;
+            max-height: 95%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .image-modal .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-card);
+            border: none;
+            border-radius: 50%;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zoom-hint {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        /* 语言切换器 */
+        .lang-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            gap: 4px;
+            background: var(--bg-card);
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .lang-btn {
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .lang-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .lang-btn.active {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+        }
+
+        @media (max-width: 480px) {
+            .lang-switcher {
+                top: 10px;
+                right: 10px;
+            }
+            .lang-btn {
+                padding: 5px 10px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 语言切换器 -->
+    <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLanguage('en')" id="langEn">EN</button>
+        <button class="lang-btn" onclick="setLanguage('zh')" id="langZh">中文</button>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1 data-i18n="title">Image Generation Quality Assessment</h1>
+            <p data-i18n="subtitle">User Study</p>
+        </header>
+
+        <!-- 开始页面 -->
+        <div id="startPage" class="start-page">
+            <h2 data-i18n="welcome">Welcome to Our User Study</h2>
+            <div class="intro">
+                <p data-i18n="thankYou">Thank you for participating in our research!</p>
+                <ul>
+                    <li data-i18n="instruction1">You will see a series of image comparisons</li>
+                    <li data-i18n="instruction2">Each group contains one <strong>Ground Truth</strong> reference and two generated results</li>
+                    <li data-i18n="instruction3">Please select the result that looks <strong>more realistic and closer to the reference</strong></li>
+                    <li data-i18n="instruction4">Click on images to zoom in for details</li>
+                </ul>
+                <p data-i18n="estimatedTime">Estimated time: 3-5 minutes</p>
+            </div>
+            <div class="user-id-input">
+                <label for="userId" data-i18n="userIdLabel">Your ID (optional):</label>
+                <input type="text" id="userId" data-i18n-placeholder="userIdPlaceholder" placeholder="e.g., User001">
+            </div>
+            <button class="btn btn-primary" onclick="startStudy()" data-i18n="startBtn">Start Evaluation</button>
+        </div>
+
+        <!-- 评估页面 -->
+        <div id="studyPage" class="study-content">
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span class="progress-text"><span data-i18n="progress">Progress</span>: <span id="currentIndex">1</span> / <span id="totalCount">10</span></span>
+                    <span class="progress-text" id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="gt-section">
+                <div class="section-title">
+                    <span class="badge">Ground Truth</span>
+                    <span data-i18n="referenceImage">Reference Image</span>
+                </div>
+                <div class="gt-image-container">
+                    <img id="gtImage" class="gt-image" src="" alt="Ground Truth" onclick="showModal(this.src)">
+                </div>
+                <p class="zoom-hint" data-i18n="zoomHint">Click image to zoom in</p>
+            </div>
+
+            <div class="options-section">
+                <p class="options-title" data-i18n="selectPrompt">Please select the result that looks more realistic and closer to the reference:</p>
+                <div class="options-grid">
+                    <div class="option-card" id="optionA" onclick="selectOption('A')">
+                        <div class="option-label">
+                            <span class="letter">A</span>
+                            <span data-i18n="resultA">Result A</span>
+                        </div>
+                        <img id="optionAImage" class="option-image" src="" alt="Option A" onclick="event.stopPropagation(); showModal(this.src)">
+                    </div>
+                    <div class="option-card" id="optionB" onclick="selectOption('B')">
+                        <div class="option-label">
+                            <span class="letter">B</span>
+                            <span data-i18n="resultB">Result B</span>
+                        </div>
+                        <img id="optionBImage" class="option-image" src="" alt="Option B" onclick="event.stopPropagation(); showModal(this.src)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="submit-section">
+                <button class="btn btn-secondary" onclick="prevSample()" id="prevBtn" style="display: none;" data-i18n="prevBtn">Previous</button>
+                <button class="btn btn-primary" onclick="nextSample()" id="nextBtn" disabled data-i18n="nextBtn">Next</button>
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div id="resultPage" class="study-content">
+            <div class="result-page">
+                <h2 data-i18n="thankYouComplete">🎉 Thank You for Participating!</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 15px;" data-i18n="completedMessage">You have completed all evaluations. Here are the statistics:</p>
+                <p id="submitStatus" style="margin-bottom: 30px; font-size: 0.95rem;"></p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value ours" id="oursCount">0</div>
+                        <div class="stat-label" id="oursLabel" data-i18n="methodAWins">Method A Wins</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value other" id="otherCount">0</div>
+                        <div class="stat-label" id="otherLabel" data-i18n="methodBWins">Method B Wins</div>
+                    </div>
+                </div>
+
+                <div class="result-details">
+                    <h3 data-i18n="detailedRecords">Detailed Records</h3>
+                    <table class="result-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="sampleCol">Sample</th>
+                                <th data-i18n="yourChoiceCol">Your Choice</th>
+                                <th data-i18n="actualResultCol">Actual Result</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="btn btn-primary export-btn" onclick="exportResults()" data-i18n="exportBtn">Export Results (JSON)</button>
+                <button class="btn btn-secondary" onclick="restartStudy()" style="margin-left: 10px;" data-i18n="restartBtn">Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片放大模态框 -->
+    <div class="image-modal" id="imageModal" onclick="closeModal()">
+        <button class="close-btn" onclick="closeModal()">×</button>
+        <img id="modalImage" src="" alt="Enlarged view">
+    </div>
+
+    <script>
+        // ============================================
+        // 多语言配置
+        // ============================================
+        
+        const translations = {
+            en: {
+                title: 'Image Generation Quality Assessment',
+                subtitle: 'User Study',
+                welcome: 'Welcome to Our User Study',
+                thankYou: 'Thank you for participating in our research!',
+                instruction1: 'You will see a series of image comparisons',
+                instruction2: 'Each group contains one <strong>Ground Truth</strong> reference and two generated results',
+                instruction3: 'Please select the result that looks <strong>more realistic and closer to the reference</strong>',
+                instruction4: 'Click on images to zoom in for details',
+                estimatedTime: 'Estimated time: 3-5 minutes',
+                userIdLabel: 'Your ID (optional):',
+                userIdPlaceholder: 'e.g., User001',
+                startBtn: 'Start Evaluation',
+                progress: 'Progress',
+                referenceImage: 'Reference Image',
+                zoomHint: 'Click image to zoom in',
+                selectPrompt: 'Please select the result that looks more realistic and closer to the reference:',
+                resultA: 'Result A',
+                resultB: 'Result B',
+                prevBtn: 'Previous',
+                nextBtn: 'Next',
+                finishBtn: 'Finish',
+                thankYouComplete: '🎉 Thank You for Participating!',
+                completedMessage: 'You have completed all evaluations. Here are the statistics:',
+                methodAWins: 'Method A Wins',
+                methodBWins: 'Method B Wins',
+                oursWinLabel: 'Ours Wins',
+                baselineWinLabel: 'Baseline Wins',
+                detailedRecords: 'Detailed Records',
+                sampleCol: 'Sample',
+                yourChoiceCol: 'Your Choice',
+                actualResultCol: 'Actual Result',
+                exportBtn: 'Export Results (JSON)',
+                restartBtn: 'Start Over',
+                sample: 'Sample',
+                option: 'Option',
+                oursTag: '✓ Ours',
+                baselineTag: '✗ Baseline',
+                submitting: '⏳ Submitting data...',
+                submitSuccess: '✅ Data submitted successfully! Thank you for participating.',
+                submitFailed: '❌ Submission failed. Please click "Export Results" to save manually.',
+                noServerConfig: '⚠️ Server not configured. Results are saved locally only. Please click "Export Results" to save.'
+            },
+            zh: {
+                title: '图像生成质量评估',
+                subtitle: '用户研究',
+                welcome: '欢迎参与本次用户研究',
+                thankYou: '感谢您抽出时间参与我们的研究！',
+                instruction1: '您将看到一系列图像对比',
+                instruction2: '每组包含一张 <strong>Ground Truth</strong> 参考图和两张生成结果',
+                instruction3: '请选择您认为<strong>更真实、更接近参考图</strong>的生成结果',
+                instruction4: '点击图片可以放大查看细节',
+                estimatedTime: '预计用时：3-5 分钟',
+                userIdLabel: '您的编号（可选）：',
+                userIdPlaceholder: '例如：User001',
+                startBtn: '开始评估',
+                progress: '进度',
+                referenceImage: '参考图像',
+                zoomHint: '点击图片可放大查看',
+                selectPrompt: '请选择更真实、更接近参考图的生成结果：',
+                resultA: '生成结果 A',
+                resultB: '生成结果 B',
+                prevBtn: '上一个',
+                nextBtn: '下一个',
+                finishBtn: '完成',
+                thankYouComplete: '🎉 感谢您的参与！',
+                completedMessage: '您已完成所有评估，以下是统计结果',
+                methodAWins: '方法 A 胜出',
+                methodBWins: '方法 B 胜出',
+                oursWinLabel: 'Ours 胜出',
+                baselineWinLabel: 'Baseline 胜出',
+                detailedRecords: '详细记录',
+                sampleCol: '样本',
+                yourChoiceCol: '您的选择',
+                actualResultCol: '实际结果',
+                exportBtn: '导出结果 (JSON)',
+                restartBtn: '重新开始',
+                sample: '样本',
+                option: '选项',
+                oursTag: '✓ Ours',
+                baselineTag: '✗ Baseline',
+                submitting: '⏳ 正在提交数据...',
+                submitSuccess: '✅ 数据已成功提交！感谢您的参与。',
+                submitFailed: '❌ 提交失败，请点击"导出结果"按钮手动保存。',
+                noServerConfig: '⚠️ 未配置服务器，结果仅保存在本地。请点击"导出结果"按钮手动保存。'
+            }
+        };
+
+        let currentLang = 'en';
+
+        // 设置语言
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('userStudyLang', lang);
+            
+            // 更新按钮状态
+            document.getElementById('langEn').classList.toggle('active', lang === 'en');
+            document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+            
+            // 更新所有带 data-i18n 属性的元素
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+            
+            // 更新 placeholder
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[lang][key]) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+        }
+
+        // 获取翻译文本
+        function t(key) {
+            return translations[currentLang][key] || key;
+        }
+
+        // ============================================
+        // 配置区域 - 在这里修改你的数据
+        // ============================================
+        
+        // Google Apps Script Web App URL（用于收集数据）
+        // 按照 README 中的说明获取此 URL
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxKz2E7wRRh43iv9ym5LQFzuXTDP86X028YtHsBsIAr_ewsFc0dJ8Jl9DOjMY9ZdCOFOw/exec';  // 留空则不自动提交，仅本地导出
+        
+        // 示例数据 - 请替换为你的真实数据
+        // 每个样本包含：gt(ground truth), ours(我们的方法), other(对比方法)
+        const samples = [
+            {
+                id: 1,
+                gt: 'https://picsum.photos/seed/gt1/400/300',
+                ours: 'https://picsum.photos/seed/ours1/400/300',
+                other: 'https://picsum.photos/seed/other1/400/300'
+            },
+            {
+                id: 2,
+                gt: 'https://picsum.photos/seed/gt2/400/300',
+                ours: 'https://picsum.photos/seed/ours2/400/300',
+                other: 'https://picsum.photos/seed/other2/400/300'
+            },
+            {
+                id: 3,
+                gt: 'https://picsum.photos/seed/gt3/400/300',
+                ours: 'https://picsum.photos/seed/ours3/400/300',
+                other: 'https://picsum.photos/seed/other3/400/300'
+            },
+            {
+                id: 4,
+                gt: 'https://picsum.photos/seed/gt4/400/300',
+                ours: 'https://picsum.photos/seed/ours4/400/300',
+                other: 'https://picsum.photos/seed/other4/400/300'
+            },
+            {
+                id: 5,
+                gt: 'https://picsum.photos/seed/gt5/400/300',
+                ours: 'https://picsum.photos/seed/ours5/400/300',
+                other: 'https://picsum.photos/seed/other5/400/300'
+            },
+            {
+                id: 6,
+                gt: 'https://picsum.photos/seed/gt6/400/300',
+                ours: 'https://picsum.photos/seed/ours6/400/300',
+                other: 'https://picsum.photos/seed/other6/400/300'
+            },
+            {
+                id: 7,
+                gt: 'https://picsum.photos/seed/gt7/400/300',
+                ours: 'https://picsum.photos/seed/ours7/400/300',
+                other: 'https://picsum.photos/seed/other7/400/300'
+            },
+            {
+                id: 8,
+                gt: 'https://picsum.photos/seed/gt8/400/300',
+                ours: 'https://picsum.photos/seed/ours8/400/300',
+                other: 'https://picsum.photos/seed/other8/400/300'
+            },
+            {
+                id: 9,
+                gt: 'https://picsum.photos/seed/gt9/400/300',
+                ours: 'https://picsum.photos/seed/ours9/400/300',
+                other: 'https://picsum.photos/seed/other9/400/300'
+            },
+            {
+                id: 10,
+                gt: 'https://picsum.photos/seed/gt10/400/300',
+                ours: 'https://picsum.photos/seed/ours10/400/300',
+                other: 'https://picsum.photos/seed/other10/400/300'
+            }
+        ];
+
+        // ============================================
+        // 以下是程序逻辑，一般不需要修改
+        // ============================================
+
+        let currentIndex = 0;
+        let userId = '';
+        let results = [];
+        let shuffledSamples = [];
+
+        // 初始化
+        function init() {
+            document.getElementById('totalCount').textContent = samples.length;
+            
+            // 初始化语言（从 localStorage 读取或默认英文）
+            const savedLang = localStorage.getItem('userStudyLang') || 'en';
+            setLanguage(savedLang);
+        }
+
+        // 打乱数组
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 开始研究
+        function startStudy() {
+            userId = document.getElementById('userId').value || 'anonymous';
+            
+            // 打乱样本顺序
+            shuffledSamples = shuffle(samples).map(sample => {
+                // 对于每个样本，随机决定 ours 和 other 的显示位置
+                const showOursAsA = Math.random() > 0.5;
+                return {
+                    ...sample,
+                    showOursAsA: showOursAsA,
+                    optionA: showOursAsA ? sample.ours : sample.other,
+                    optionB: showOursAsA ? sample.other : sample.ours
+                };
+            });
+
+            results = new Array(shuffledSamples.length).fill(null);
+            currentIndex = 0;
+
+            document.getElementById('startPage').style.display = 'none';
+            document.getElementById('studyPage').classList.add('active');
+            
+            loadSample(currentIndex);
+        }
+
+        // 加载样本
+        function loadSample(index) {
+            const sample = shuffledSamples[index];
+            
+            document.getElementById('gtImage').src = sample.gt;
+            document.getElementById('optionAImage').src = sample.optionA;
+            document.getElementById('optionBImage').src = sample.optionB;
+
+            // 更新进度
+            document.getElementById('currentIndex').textContent = index + 1;
+            const percent = Math.round(((index) / shuffledSamples.length) * 100);
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+
+            // 清除选择状态
+            document.getElementById('optionA').classList.remove('selected');
+            document.getElementById('optionB').classList.remove('selected');
+
+            // 如果之前有选择，恢复选择状态
+            if (results[index]) {
+                document.getElementById('option' + results[index].choice).classList.add('selected');
+                document.getElementById('nextBtn').disabled = false;
+            } else {
+                document.getElementById('nextBtn').disabled = true;
+            }
+
+            // 更新按钮
+            document.getElementById('prevBtn').style.display = index > 0 ? 'inline-block' : 'none';
+            document.getElementById('nextBtn').textContent = index === shuffledSamples.length - 1 ? t('finishBtn') : t('nextBtn');
+        }
+
+        // 选择选项
+        function selectOption(option) {
+            document.getElementById('optionA').classList.remove('selected');
+            document.getElementById('optionB').classList.remove('selected');
+            document.getElementById('option' + option).classList.add('selected');
+
+            const sample = shuffledSamples[currentIndex];
+            const choseOurs = (option === 'A' && sample.showOursAsA) || (option === 'B' && !sample.showOursAsA);
+
+            results[currentIndex] = {
+                sampleId: sample.id,
+                choice: option,
+                choseOurs: choseOurs,
+                timestamp: new Date().toISOString()
+            };
+
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        // 下一个样本
+        function nextSample() {
+            if (currentIndex < shuffledSamples.length - 1) {
+                currentIndex++;
+                loadSample(currentIndex);
+            } else {
+                showResults();
+            }
+        }
+
+        // 上一个样本
+        function prevSample() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadSample(currentIndex);
+            }
+        }
+
+        // 显示结果
+        function showResults() {
+            document.getElementById('studyPage').classList.remove('active');
+            document.getElementById('resultPage').classList.add('active');
+
+            const oursWins = results.filter(r => r.choseOurs).length;
+            const otherWins = results.length - oursWins;
+
+            document.getElementById('oursCount').textContent = oursWins;
+            document.getElementById('otherCount').textContent = otherWins;
+
+            // 更新标签以显示胜率
+            document.getElementById('oursLabel').textContent = 
+                `${t('oursWinLabel')} (${Math.round(oursWins / results.length * 100)}%)`;
+            document.getElementById('otherLabel').textContent = 
+                `${t('baselineWinLabel')} (${Math.round(otherWins / results.length * 100)}%)`;
+
+            // 填充详细表格
+            const tbody = document.getElementById('resultTableBody');
+            tbody.innerHTML = '';
+            
+            results.forEach((result, index) => {
+                const sample = shuffledSamples[index];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${t('sample')} ${result.sampleId}</td>
+                    <td>${t('option')} ${result.choice}</td>
+                    <td class="${result.choseOurs ? 'ours-win' : 'other-win'}">
+                        ${result.choseOurs ? t('oursTag') : t('baselineTag')}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // 自动提交到 Google Sheets
+            submitToGoogleSheets();
+        }
+
+        // 提交数据到 Google Sheets
+        async function submitToGoogleSheets() {
+            const statusEl = document.getElementById('submitStatus');
+            
+            if (!GOOGLE_SCRIPT_URL) {
+                statusEl.innerHTML = `<span style="color: var(--accent-amber);">${t('noServerConfig')}</span>`;
+                return;
+            }
+
+            statusEl.innerHTML = `<span style="color: var(--accent-cyan);">${t('submitting')}</span>`;
+
+            const data = {
+                userId: userId,
+                timestamp: new Date().toISOString(),
+                userAgent: navigator.userAgent,
+                language: currentLang,
+                totalSamples: results.length,
+                oursWins: results.filter(r => r.choseOurs).length,
+                otherWins: results.filter(r => !r.choseOurs).length,
+                details: JSON.stringify(results.map(r => ({
+                    sampleId: r.sampleId,
+                    choseOurs: r.choseOurs
+                })))
+            };
+
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                statusEl.innerHTML = `<span style="color: var(--accent-emerald);">${t('submitSuccess')}</span>`;
+            } catch (error) {
+                console.error('Submit failed:', error);
+                statusEl.innerHTML = `<span style="color: var(--accent-rose);">${t('submitFailed')}</span>`;
+            }
+        }
+
+        // 导出结果
+        function exportResults() {
+            const data = {
+                userId: userId,
+                timestamp: new Date().toISOString(),
+                summary: {
+                    total: results.length,
+                    oursWins: results.filter(r => r.choseOurs).length,
+                    otherWins: results.filter(r => !r.choseOurs).length
+                },
+                details: results.map((r, i) => ({
+                    ...r,
+                    originalSample: samples.find(s => s.id === r.sampleId)
+                }))
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `user_study_${userId}_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 重新开始
+        function restartStudy() {
+            document.getElementById('resultPage').classList.remove('active');
+            document.getElementById('startPage').style.display = 'block';
+            document.getElementById('userId').value = '';
+        }
+
+        // 图片模态框
+        function showModal(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').classList.remove('active');
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('studyPage').classList.contains('active')) {
+                if (e.key === 'a' || e.key === 'A' || e.key === '1') {
+                    selectOption('A');
+                } else if (e.key === 'b' || e.key === 'B' || e.key === '2') {
+                    selectOption('B');
+                } else if (e.key === 'Enter' && !document.getElementById('nextBtn').disabled) {
+                    nextSample();
+                }
+            }
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // 初始化
+        init();
+    </script>
+</body>
+</html>
+
