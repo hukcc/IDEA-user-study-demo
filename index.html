@@ -186,19 +186,25 @@
 
         .options-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 20px;
+            max-width: 600px;
+            margin: 0 auto;
         }
 
         .option-card {
             background: var(--bg-card);
             border-radius: 16px;
-            padding: 20px;
+            padding: 30px 20px;
             border: 2px solid var(--border-color);
             cursor: pointer;
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .option-card::before {
@@ -231,11 +237,12 @@
         .option-label {
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
-            margin-bottom: 15px;
             font-weight: 500;
             position: relative;
             z-index: 1;
+            font-size: 1.1rem;
         }
 
         .option-label .letter {
@@ -603,10 +610,11 @@
             <div class="intro">
                 <p data-i18n="thankYou">Thank you for participating in our research!</p>
                 <ul>
-                    <li data-i18n="instruction1">You will see a series of image comparisons</li>
-                    <li data-i18n="instruction2">Each group contains one <strong>Ground Truth</strong> reference and two generated results</li>
-                    <li data-i18n="instruction3">Please select the result that looks <strong>more realistic and closer to the reference</strong></li>
-                    <li data-i18n="instruction4">Click on images to zoom in for details</li>
+                    <li data-i18n="instruction1">You will see a series of questions</li>
+                    <li data-i18n="instruction2">Each question features a pair of generated images of the same person</li>
+                    <li data-i18n="instruction3">Please select the image with <b></b>the more natural facial expression: <b>A</b> or <b>B</b></b></li>
+                    <li data-i18n="instruction4">Yes, they all look very similar, but please pick the ones that are slightly better.</li>
+                    <li data-i18n="instruction5">Click on images to zoom in for details</li>
                 </ul>
                 <p data-i18n="estimatedTime">Estimated time: 3-5 minutes</p>
             </div>
@@ -631,38 +639,35 @@
 
             <div class="gt-section">
                 <div class="section-title">
-                    <span class="badge">Ground Truth</span>
-                    <span data-i18n="referenceImage">Reference Image</span>
+                    <span class="badge">Question</span>
+                    <span data-i18n="questionImage">Question Image</span>
                 </div>
                 <div class="gt-image-container">
-                    <img id="gtImage" class="gt-image" src="" alt="Ground Truth" onclick="showModal(this.src)">
+                    <img id="questionImage" class="gt-image" src="" alt="Question" onclick="showModal(this.src)">
                 </div>
                 <p class="zoom-hint" data-i18n="zoomHint">Click image to zoom in</p>
             </div>
 
             <div class="options-section">
-                <p class="options-title" data-i18n="selectPrompt">Please select the result that looks more realistic and closer to the reference:</p>
+                <p class="options-title" data-i18n="selectPrompt">Please select your answer:</p>
                 <div class="options-grid">
                     <div class="option-card" id="optionA" onclick="selectOption('A')">
                         <div class="option-label">
                             <span class="letter">A</span>
-                            <span data-i18n="resultA">Result A</span>
+                            <span data-i18n="resultA">Option A</span>
                         </div>
-                        <img id="optionAImage" class="option-image" src="" alt="Option A" onclick="event.stopPropagation(); showModal(this.src)">
                     </div>
                     <div class="option-card" id="optionB" onclick="selectOption('B')">
                         <div class="option-label">
                             <span class="letter">B</span>
-                            <span data-i18n="resultB">Result B</span>
+                            <span data-i18n="resultB">Option B</span>
                         </div>
-                        <img id="optionBImage" class="option-image" src="" alt="Option B" onclick="event.stopPropagation(); showModal(this.src)">
                     </div>
                 </div>
             </div>
 
             <div class="submit-section">
                 <button class="btn btn-secondary" onclick="prevSample()" id="prevBtn" style="display: none;" data-i18n="prevBtn">Previous</button>
-                <button class="btn btn-primary" onclick="nextSample()" id="nextBtn" disabled data-i18n="nextBtn">Next</button>
             </div>
         </div>
 
@@ -722,18 +727,20 @@
                 subtitle: 'User Study',
                 welcome: 'Welcome to Our User Study',
                 thankYou: 'Thank you for participating in our research!',
-                instruction1: 'You will see a series of image comparisons',
-                instruction2: 'Each group contains one <strong>Ground Truth</strong> reference and two generated results',
-                instruction3: 'Please select the result that looks <strong>more realistic and closer to the reference</strong>',
-                instruction4: 'Click on images to zoom in for details',
+                instruction1: 'You will see a series of questions',
+                instruction2: 'Each question contains one image with multiple options',
+                instruction3: 'Please select the image with <b>the more natural facial expression: <b>A</b> or <b>B</b></b>',
+                instruction4: 'Most of them look very similar, but please pick the ones that are slightly better.',
+                instruction5: 'Click on images to zoom in for details',
                 estimatedTime: 'Estimated time: 3-5 minutes',
                 userIdLabel: 'Your ID (optional):',
                 userIdPlaceholder: 'e.g., User001',
                 startBtn: 'Start Evaluation',
                 progress: 'Progress',
                 referenceImage: 'Reference Image',
+                questionImage: 'Question Image',
                 zoomHint: 'Click image to zoom in',
-                selectPrompt: 'Please select the result that looks more realistic and closer to the reference:',
+                selectPrompt: 'Please select your answer:',
                 resultA: 'Result A',
                 resultB: 'Result B',
                 prevBtn: 'Previous',
@@ -765,18 +772,20 @@
                 subtitle: '用户研究',
                 welcome: '欢迎参与本次用户研究',
                 thankYou: '感谢您抽出时间参与我们的研究！',
-                instruction1: '您将看到一系列图像对比',
-                instruction2: '每组包含一张 <strong>Ground Truth</strong> 参考图和两张生成结果',
-                instruction3: '请选择您认为<strong>更真实、更接近参考图</strong>的生成结果',
-                instruction4: '点击图片可以放大查看细节',
+                instruction1: '您将看到一系列问题',
+                instruction2: '每个问题包含一张图片，包含多个选项',
+                instruction3: '请选择<b>表情更加自然</b>的图片: <b>A</b> 或 <b>B</b>',
+                instruction4: '大多数看起来非常相似，但请选择稍微更好的一个。',
+                instruction5: '点击图片可以放大查看细节',
                 estimatedTime: '预计用时：3-5 分钟',
                 userIdLabel: '您的编号（可选）：',
                 userIdPlaceholder: '例如：User001',
                 startBtn: '开始评估',
                 progress: '进度',
                 referenceImage: '参考图像',
+                questionImage: '问题图像',
                 zoomHint: '点击图片可放大查看',
-                selectPrompt: '请选择更真实、更接近参考图的生成结果：',
+                selectPrompt: '请选择您的答案：',
                 resultA: '生成结果 A',
                 resultB: '生成结果 B',
                 prevBtn: '上一个',
@@ -847,67 +856,87 @@
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxKz2E7wRRh43iv9ym5LQFzuXTDP86X028YtHsBsIAr_ewsFc0dJ8Jl9DOjMY9ZdCOFOw/exec';  // 留空则不自动提交，仅本地导出
         
         // 示例数据 - 请替换为你的真实数据
-        // 每个样本包含：gt(ground truth), ours(我们的方法), other(对比方法)
+        // 每个样本包含：image(拼好的图片，包含GT和两个选项)
         const samples = [
             {
                 id: 1,
-                gt: 'https://picsum.photos/seed/gt1/400/300',
-                ours: 'https://picsum.photos/seed/ours1/400/300',
-                other: 'https://picsum.photos/seed/other1/400/300'
+                image: './images/n000148.png'
             },
             {
                 id: 2,
-                gt: 'https://picsum.photos/seed/gt2/400/300',
-                ours: 'https://picsum.photos/seed/ours2/400/300',
-                other: 'https://picsum.photos/seed/other2/400/300'
+                image: './images/n000658.png'
             },
             {
                 id: 3,
-                gt: 'https://picsum.photos/seed/gt3/400/300',
-                ours: 'https://picsum.photos/seed/ours3/400/300',
-                other: 'https://picsum.photos/seed/other3/400/300'
+                image: './images/n000659.png'
             },
             {
                 id: 4,
-                gt: 'https://picsum.photos/seed/gt4/400/300',
-                ours: 'https://picsum.photos/seed/ours4/400/300',
-                other: 'https://picsum.photos/seed/other4/400/300'
+                image: './images/n000854.png'
             },
             {
                 id: 5,
-                gt: 'https://picsum.photos/seed/gt5/400/300',
-                ours: 'https://picsum.photos/seed/ours5/400/300',
-                other: 'https://picsum.photos/seed/other5/400/300'
+                image: './images/n001153.png'
             },
             {
                 id: 6,
-                gt: 'https://picsum.photos/seed/gt6/400/300',
-                ours: 'https://picsum.photos/seed/ours6/400/300',
-                other: 'https://picsum.photos/seed/other6/400/300'
+                image: './images/n001199.png'
             },
             {
                 id: 7,
-                gt: 'https://picsum.photos/seed/gt7/400/300',
-                ours: 'https://picsum.photos/seed/ours7/400/300',
-                other: 'https://picsum.photos/seed/other7/400/300'
+                image: './images/n001242.png'
             },
             {
                 id: 8,
-                gt: 'https://picsum.photos/seed/gt8/400/300',
-                ours: 'https://picsum.photos/seed/ours8/400/300',
-                other: 'https://picsum.photos/seed/other8/400/300'
+                image: './images/n001291.png'
             },
             {
                 id: 9,
-                gt: 'https://picsum.photos/seed/gt9/400/300',
-                ours: 'https://picsum.photos/seed/ours9/400/300',
-                other: 'https://picsum.photos/seed/other9/400/300'
+                image: './images/n001293.png'
             },
             {
                 id: 10,
-                gt: 'https://picsum.photos/seed/gt10/400/300',
-                ours: 'https://picsum.photos/seed/ours10/400/300',
-                other: 'https://picsum.photos/seed/other10/400/300'
+                image: './images/n001368.png'
+            },
+            {
+                id: 11,
+                image: './images/n001708.png'
+            },
+            {
+                id: 12,
+                image: './images/n001830.png'
+            },
+            {
+                id: 13,
+                image: './images/n001836.png'
+            },
+            {
+                id: 14,
+                image: './images/n002080.png'
+            },
+            {
+                id: 15,
+                image: './images/n002763.png'
+            },
+            {
+                id: 16,
+                image: './images/n004078.png'
+            },
+            {
+                id: 17,
+                image: './images/n004208.png'
+            },
+            {
+                id: 18,
+                image: './images/n004440.png'
+            },
+            {
+                id: 19,
+                image: './images/n004449.png'
+            },
+            {
+                id: 20,
+                image: './images/n004661.png'
             }
         ];
 
@@ -944,16 +973,7 @@
             userId = document.getElementById('userId').value || 'anonymous';
             
             // 打乱样本顺序
-            shuffledSamples = shuffle(samples).map(sample => {
-                // 对于每个样本，随机决定 ours 和 other 的显示位置
-                const showOursAsA = Math.random() > 0.5;
-                return {
-                    ...sample,
-                    showOursAsA: showOursAsA,
-                    optionA: showOursAsA ? sample.ours : sample.other,
-                    optionB: showOursAsA ? sample.other : sample.ours
-                };
-            });
+            shuffledSamples = shuffle(samples);
 
             results = new Array(shuffledSamples.length).fill(null);
             currentIndex = 0;
@@ -968,9 +988,7 @@
         function loadSample(index) {
             const sample = shuffledSamples[index];
             
-            document.getElementById('gtImage').src = sample.gt;
-            document.getElementById('optionAImage').src = sample.optionA;
-            document.getElementById('optionBImage').src = sample.optionB;
+            document.getElementById('questionImage').src = sample.image;
 
             // 更新进度
             document.getElementById('currentIndex').textContent = index + 1;
@@ -982,36 +1000,29 @@
             document.getElementById('optionA').classList.remove('selected');
             document.getElementById('optionB').classList.remove('selected');
 
-            // 如果之前有选择，恢复选择状态
-            if (results[index]) {
-                document.getElementById('option' + results[index].choice).classList.add('selected');
-                document.getElementById('nextBtn').disabled = false;
-            } else {
-                document.getElementById('nextBtn').disabled = true;
-            }
-
             // 更新按钮
             document.getElementById('prevBtn').style.display = index > 0 ? 'inline-block' : 'none';
-            document.getElementById('nextBtn').textContent = index === shuffledSamples.length - 1 ? t('finishBtn') : t('nextBtn');
         }
 
         // 选择选项
         function selectOption(option) {
-            document.getElementById('optionA').classList.remove('selected');
-            document.getElementById('optionB').classList.remove('selected');
-            document.getElementById('option' + option).classList.add('selected');
-
             const sample = shuffledSamples[currentIndex];
-            const choseOurs = (option === 'A' && sample.showOursAsA) || (option === 'B' && !sample.showOursAsA);
 
             results[currentIndex] = {
                 sampleId: sample.id,
                 choice: option,
-                choseOurs: choseOurs,
                 timestamp: new Date().toISOString()
             };
 
-            document.getElementById('nextBtn').disabled = false;
+            // 显示选择的视觉反馈，然后自动跳到下一题
+            document.getElementById('optionA').classList.remove('selected');
+            document.getElementById('optionB').classList.remove('selected');
+            document.getElementById('option' + option).classList.add('selected');
+
+            // 300ms 后自动跳到下一题
+            setTimeout(() => {
+                nextSample();
+            }, 300);
         }
 
         // 下一个样本
@@ -1037,17 +1048,17 @@
             document.getElementById('studyPage').classList.remove('active');
             document.getElementById('resultPage').classList.add('active');
 
-            const oursWins = results.filter(r => r.choseOurs).length;
-            const otherWins = results.length - oursWins;
+            const aCount = results.filter(r => r.choice === 'A').length;
+            const bCount = results.filter(r => r.choice === 'B').length;
 
-            document.getElementById('oursCount').textContent = oursWins;
-            document.getElementById('otherCount').textContent = otherWins;
+            document.getElementById('oursCount').textContent = aCount;
+            document.getElementById('otherCount').textContent = bCount;
 
-            // 更新标签以显示胜率
+            // 更新标签以显示统计
             document.getElementById('oursLabel').textContent = 
-                `${t('oursWinLabel')} (${Math.round(oursWins / results.length * 100)}%)`;
+                `Option A (${Math.round(aCount / results.length * 100)}%)`;
             document.getElementById('otherLabel').textContent = 
-                `${t('baselineWinLabel')} (${Math.round(otherWins / results.length * 100)}%)`;
+                `Option B (${Math.round(bCount / results.length * 100)}%)`;
 
             // 填充详细表格
             const tbody = document.getElementById('resultTableBody');
@@ -1059,8 +1070,8 @@
                 tr.innerHTML = `
                     <td>${t('sample')} ${result.sampleId}</td>
                     <td>${t('option')} ${result.choice}</td>
-                    <td class="${result.choseOurs ? 'ours-win' : 'other-win'}">
-                        ${result.choseOurs ? t('oursTag') : t('baselineTag')}
+                    <td class="${result.choice === 'A' ? 'ours-win' : 'other-win'}">
+                        Option ${result.choice}
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1087,11 +1098,11 @@
                 userAgent: navigator.userAgent,
                 language: currentLang,
                 totalSamples: results.length,
-                oursWins: results.filter(r => r.choseOurs).length,
-                otherWins: results.filter(r => !r.choseOurs).length,
+                aCount: results.filter(r => r.choice === 'A').length,
+                bCount: results.filter(r => r.choice === 'B').length,
                 details: JSON.stringify(results.map(r => ({
                     sampleId: r.sampleId,
-                    choseOurs: r.choseOurs
+                    choice: r.choice
                 })))
             };
 
@@ -1119,8 +1130,8 @@
                 timestamp: new Date().toISOString(),
                 summary: {
                     total: results.length,
-                    oursWins: results.filter(r => r.choseOurs).length,
-                    otherWins: results.filter(r => !r.choseOurs).length
+                    aCount: results.filter(r => r.choice === 'A').length,
+                    bCount: results.filter(r => r.choice === 'B').length
                 },
                 details: results.map((r, i) => ({
                     ...r,
