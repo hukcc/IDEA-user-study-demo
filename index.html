@@ -948,6 +948,7 @@
         let userId = '';
         let results = [];
         let shuffledSamples = [];
+        let optionMapping = []; // 记录每个样本中 A/B 哪个对应 Ours，哪个对应 Baseline
 
         // 初始化
         function init() {
@@ -974,6 +975,12 @@
             
             // 打乱样本顺序
             shuffledSamples = shuffle(samples);
+
+            // 为每个样本随机分配 A/B 哪个对应 Ours，哪个对应 Baseline（盲测）
+            optionMapping = shuffledSamples.map(() => {
+                // 随机决定：A 对应 Ours 还是 Baseline
+                return Math.random() < 0.5 ? { A: 'ours', B: 'baseline' } : { A: 'baseline', B: 'ours' };
+            });
 
             results = new Array(shuffledSamples.length).fill(null);
             currentIndex = 0;
@@ -1007,10 +1014,12 @@
         // 选择选项
         function selectOption(option) {
             const sample = shuffledSamples[currentIndex];
+            const mapping = optionMapping[currentIndex];
 
             results[currentIndex] = {
                 sampleId: sample.id,
-                choice: option,
+                choice: option, // 'A' 或 'B'
+                method: mapping[option], // 'ours' 或 'baseline'
                 timestamp: new Date().toISOString()
             };
 
@@ -1048,17 +1057,18 @@
             document.getElementById('studyPage').classList.remove('active');
             document.getElementById('resultPage').classList.add('active');
 
-            const aCount = results.filter(r => r.choice === 'A').length;
-            const bCount = results.filter(r => r.choice === 'B').length;
+            // 计算 Ours 和 Baseline 的胜出次数
+            const oursWins = results.filter(r => r.method === 'ours').length;
+            const baselineWins = results.filter(r => r.method === 'baseline').length;
 
-            document.getElementById('oursCount').textContent = aCount;
-            document.getElementById('otherCount').textContent = bCount;
+            document.getElementById('oursCount').textContent = oursWins;
+            document.getElementById('otherCount').textContent = baselineWins;
 
             // 更新标签以显示统计
             document.getElementById('oursLabel').textContent = 
-                `Option A (${Math.round(aCount / results.length * 100)}%)`;
+                `Ours Wins (${Math.round(oursWins / results.length * 100)}%)`;
             document.getElementById('otherLabel').textContent = 
-                `Option B (${Math.round(bCount / results.length * 100)}%)`;
+                `Baseline Wins (${Math.round(baselineWins / results.length * 100)}%)`;
 
             // 填充详细表格
             const tbody = document.getElementById('resultTableBody');
@@ -1070,8 +1080,8 @@
                 tr.innerHTML = `
                     <td>${t('sample')} ${result.sampleId}</td>
                     <td>${t('option')} ${result.choice}</td>
-                    <td class="${result.choice === 'A' ? 'ours-win' : 'other-win'}">
-                        Option ${result.choice}
+                    <td class="${result.method === 'ours' ? 'ours-win' : 'other-win'}">
+                        ${result.method === 'ours' ? 'Ours' : 'Baseline'}
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1092,17 +1102,22 @@
 
             statusEl.innerHTML = `<span style="color: var(--accent-cyan);">${t('submitting')}</span>`;
 
+            // 计算 Ours 和 Baseline 的胜出次数
+            const oursWins = results.filter(r => r.method === 'ours').length;
+            const otherWins = results.filter(r => r.method === 'baseline').length;
+
             const data = {
                 userId: userId,
                 timestamp: new Date().toISOString(),
                 userAgent: navigator.userAgent,
                 language: currentLang,
                 totalSamples: results.length,
-                aCount: results.filter(r => r.choice === 'A').length,
-                bCount: results.filter(r => r.choice === 'B').length,
+                oursWins: oursWins,
+                otherWins: otherWins,
                 details: JSON.stringify(results.map(r => ({
                     sampleId: r.sampleId,
-                    choice: r.choice
+                    choice: r.choice,
+                    method: r.method
                 })))
             };
 
@@ -1125,13 +1140,17 @@
 
         // 导出结果
         function exportResults() {
+            const oursWins = results.filter(r => r.method === 'ours').length;
+            const baselineWins = results.filter(r => r.method === 'baseline').length;
+            
             const data = {
                 userId: userId,
                 timestamp: new Date().toISOString(),
                 summary: {
                     total: results.length,
-                    aCount: results.filter(r => r.choice === 'A').length,
-                    bCount: results.filter(r => r.choice === 'B').length
+                    oursWins: oursWins,
+                    baselineWins: baselineWins,
+                    winRate: ((oursWins / results.length) * 100).toFixed(1) + '%'
                 },
                 details: results.map((r, i) => ({
                     ...r,

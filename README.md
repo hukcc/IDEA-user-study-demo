@@ -68,12 +68,26 @@ function doPost(e) {
     // 如果是第一行，添加表头
     if (sheet.getLastRow() === 0) {
       sheet.appendRow([
-        '时间戳', '用户ID', '总样本数', 'Ours胜出', 'Baseline胜出', '胜率', '详细数据', '设备信息'
+        '时间戳', '用户ID', '总样本数', 'Ours胜出', 'Baseline胜出', 'Ours胜率', '详细数据', '设备信息'
       ]);
     }
     
-    // 计算胜率
-    const winRate = (data.oursWins / data.totalSamples * 100).toFixed(1) + '%';
+    // 验证数据完整性
+    if (!data.oursWins || !data.otherWins || !data.totalSamples) {
+      throw new Error('Missing required data: oursWins, otherWins, or totalSamples');
+    }
+    
+    // 计算 Ours 的胜率（Ours胜出数 / 总样本数）
+    const winRate = data.totalSamples > 0 
+      ? (data.oursWins / data.totalSamples * 100).toFixed(1) + '%'
+      : '0.0%';
+    
+    // 验证数据一致性
+    const totalWins = data.oursWins + data.otherWins;
+    if (totalWins !== data.totalSamples) {
+      // 如果总数不匹配，记录警告但继续处理
+      console.warn('Warning: Total wins (' + totalWins + ') does not match total samples (' + data.totalSamples + ')');
+    }
     
     // 添加数据行
     sheet.appendRow([
